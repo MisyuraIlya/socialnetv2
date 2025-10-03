@@ -1,0 +1,25 @@
+mode: standalone
+
+persistence:
+  enabled: true
+  size: 200Gi
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+ingress:
+  enabled: true
+  hostname: minio.YOUR_DOMAIN
+  tls: true
+  ingressClassName: nginx
+
+consoleIngress:
+  enabled: true
+  hostname: minio-console.YOUR_DOMAIN
+  tls: true
+  ingressClassName: nginx

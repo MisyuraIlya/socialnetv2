@@ -1,0 +1,11 @@
+sidecar:
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    searchNamespace: ALL
+
+  datasources:
+    enabled: true
+
+# Example of embedding a dashboard ConfigMap (labelled for discovery)
+# Create additional files as needed per service.

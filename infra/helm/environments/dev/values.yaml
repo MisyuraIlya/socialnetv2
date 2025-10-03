@@ -1,0 +1,77 @@
+# Shared defaults for the dev environment. These override chart defaults for all services.
+tls:
+  enabled: true
+  issuer: letsencrypt-staging   # use prod issuer in prod env
+  hosts: []                     # set per service
+
+resources:
+  defaultRequests:
+    cpu: 100m
+    memory: 128Mi
+  defaultLimits:
+    cpu: 500m
+    memory: 512Mi
+
+podSecurity:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  readOnlyRootFilesystem: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
+
+opentelemetry:
+  exporterOtlpEndpoint: http://otel-collector.observability:4317
+
+logging:
+  level: info
+
+services:
+  users:
+    image:
+      repository: YOUR_REGISTRY/users-service
+      tag: "latest"
+      pullPolicy: IfNotPresent
+    replicas: 1
+    env:
+      APP_ENV: dev
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability:4317"
+    ingress:
+      host: users.dev.YOUR_DOMAIN
+      path: /
+    service:
+      port: 80
+      targetPort: 3000
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    autoscaling:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 3
+      cpu: 70
+    probes:
+      livenessPath: /healthz
+      readinessPath: /ready
+    extraLabels:
+      app.kubernetes.io/part-of: users

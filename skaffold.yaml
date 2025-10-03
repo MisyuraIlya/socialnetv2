@@ -1,0 +1,48 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: project-root-go
+
+build:
+  local:
+    push: false
+    useBuildkit: true
+  artifacts:
+    - image: users-service
+      context: services/users-service
+      docker:
+        dockerfile: Dockerfile
+        target: dev
+      sync:
+        manual:
+          - src: "cmd/**/*.go"
+            dest: /app/cmd
+          - src: "**/*.go"
+            dest: /app
+          - src: "go.mod"
+            dest: /app
+          - src: "go.sum"
+            dest: /app
+          - src: ".air.toml"
+            dest: /app
+
+deploy:
+  helm:
+    releases:
+      - name: users-service
+        namespace: dev
+        createNamespace: true
+        chartPath: infra/helm/services/users-service
+        valuesFiles:
+          - infra/helm/services/users-service/values.yaml
+        setValues:
+          image.repository: users-service
+          image.tag: latest
+          image.pullPolicy: Never
+
+portForward:
+  - resourceType: service
+    resourceName: users-service
+    namespace: dev
+    port: 80
+    localPort: 8080

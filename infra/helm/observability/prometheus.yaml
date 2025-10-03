@@ -1,0 +1,48 @@
+# If using kube-prometheus-stack chart
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    replicas: 2
+    retention: 120h
+
+prometheus:
+  prometheusSpec:
+    replicas: 2
+    retention: 15d
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+
+grafana:
+  enabled: true
+  adminUser: admin
+  adminPassword: "CHANGE_ME"
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts:
+      - grafana.YOUR_DOMAIN
+    tls:
+      - hosts:
+          - grafana.YOUR_DOMAIN
+        secretName: grafana-tls
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki.observability:3100
+    - name: Tempo
+      type: tempo
+      url: http://tempo.observability:3100

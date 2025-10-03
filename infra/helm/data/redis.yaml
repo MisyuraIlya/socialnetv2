@@ -1,0 +1,22 @@
+master:
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  containerSecurityContext:
+    enabled: true
+    runAsUser: 1001
+
+replica:
+  replicaCount: 1
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true

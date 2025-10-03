@@ -1,0 +1,20 @@
+fullnameOverride: users-service
+
+image:
+  repository: users-service   # we build this locally into Minikube
+  tag: latest                 # fixed tag for simplicity
+  pullPolicy: Never           # use local image already on the node
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+env:
+  APP_VERSION: dev
+
+serviceAccount:
+  create: false
+  name: ""

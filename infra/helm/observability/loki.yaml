@@ -1,0 +1,22 @@
+loki:
+  commonConfig:
+    replication_factor: 1 # set >1 with HA
+  storage:
+    type: filesystem # or s3/gcs
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+promtail:
+  enabled: true
+  config:
+    clients:
+      - url: http://loki.observability:3100/loki/api/v1/push
+    snippets:
+      pipelineStages:
+        - docker: {}
+        - cri: {}
